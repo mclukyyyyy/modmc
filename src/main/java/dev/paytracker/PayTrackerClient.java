@@ -5,13 +5,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -42,13 +42,13 @@ public final class PayTrackerClient implements ClientModInitializer {
                     if (joined) LOGGER.info(() -> twitchName + " joined the giveaway as " + minecraftName);
                 }));
 
-        menuKey = key("key.paytracker.menu", GLFW.GLFW_KEY_J);
-        hudKey = key("key.paytracker.hud", GLFW.GLFW_KEY_H);
-        winKey = key("key.paytracker.win", GLFW.GLFW_KEY_K);
-        loseKey = key("key.paytracker.lose", GLFW.GLFW_KEY_N);
+        menuKey = key("key.paytracker.menu", InputConstants.KEY_J);
+        hudKey = key("key.paytracker.hud", InputConstants.KEY_H);
+        winKey = key("key.paytracker.win", InputConstants.KEY_K);
+        loseKey = key("key.paytracker.lose", InputConstants.KEY_N);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.consumeClick()) client.setScreen(new TrackerScreen());
+            while (menuKey.consumeClick()) client.gui.setScreen(new TrackerScreen());
             while (hudKey.consumeClick()) {
                 config.hudVisible = !config.hudVisible;
                 config.save();
@@ -72,18 +72,18 @@ public final class PayTrackerClient implements ClientModInitializer {
         if (client.player == null) return;
         TrackerState.Bet queued = state.nextBet();
         if (queued == null) {
-            client.gui.getChat().addMessage(Component.literal("The gamble queue is empty."));
+            client.player.sendSystemMessage(Component.literal("The gamble queue is empty."));
             return;
         }
         double payout = queued.amount() * config.payoutMultiplier;
         if (!Double.isFinite(config.payoutMultiplier) || config.payoutMultiplier <= 0
                 || !Double.isFinite(payout) || payout <= 0) {
-            client.gui.getChat().addMessage(Component.literal("Invalid payout amount; check gamble settings."));
+            client.player.sendSystemMessage(Component.literal("Invalid payout amount; check gamble settings."));
             return;
         }
         TrackerState.Bet bet = state.armOrConfirmWinner();
         if (bet == null) {
-            client.gui.getChat().addMessage(Component.literal("Press K again to pay the queued player."));
+            client.player.sendSystemMessage(Component.literal("Press K again to pay the queued player."));
             return;
         }
         client.player.connection.sendCommand("pay " + bet.player() + " " + formatAmount(payout));
@@ -91,10 +91,11 @@ public final class PayTrackerClient implements ClientModInitializer {
 
     static void loseNext(Minecraft client) {
         TrackerState.Bet bet = state.loseNext();
-        if (bet == null) {
-            client.gui.getChat().addMessage(Component.literal("The gamble queue is empty."));
-        } else {
-            client.gui.getChat().addMessage(Component.literal(bet.player() + " marked as a loss."));
+        if (client.player != null) {
+            String message = bet == null
+                    ? "The gamble queue is empty."
+                    : bet.player() + " marked as a loss.";
+            client.player.sendSystemMessage(Component.literal(message));
         }
     }
 
@@ -137,7 +138,7 @@ public final class PayTrackerClient implements ClientModInitializer {
         return BigDecimal.valueOf(amount).stripTrailingZeros().toPlainString();
     }
 
-    private static void renderHud(GuiGraphicsExtractor context) {
+    private static void renderHud(GuiGraphicsExtractor context, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
         if (!config.hudVisible || client.player == null) return;
         int left = 8;
