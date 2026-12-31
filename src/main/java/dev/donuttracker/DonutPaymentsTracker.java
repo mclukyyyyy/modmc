@@ -33,12 +33,12 @@ public final class DonutPaymentsTracker implements ClientModInitializer {
                 InputConstants.KEY_P,
                 KEY_CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (approvedCommand != null && !(client.currentScreen instanceof ChatScreen)) {
+            if (approvedCommand != null && !(client.gui.screen() instanceof ChatScreen)) {
                 approvedCommand = null;
             }
-            while (openSettings.wasPressed()) {
-                if (client.currentScreen == null) {
-                    client.setScreen(new TrackerScreen(null, GIVEAWAY, TWITCH));
+            while (openSettings.consumeClick()) {
+                if (client.gui.screen() == null) {
+                    client.setScreenAndShow(new TrackerScreen(null, GIVEAWAY, TWITCH));
                 }
             }
         });
@@ -66,13 +66,13 @@ public final class DonutPaymentsTracker implements ClientModInitializer {
         if (amount.isEmpty() || threshold.isEmpty() || amount.get().compareTo(threshold.get()) < 0) {
             return true;
         }
-        Minecraft.getInstance().setScreen(new PaymentConfirmScreen(normalized, parts[1], amount.get()));
+        Minecraft.getInstance().setScreenAndShow(new PaymentConfirmScreen(normalized, parts[1], amount.get()));
         return false;
     }
 
     static void confirmPaymentByReentry(String command) {
         approvedCommand = command;
-        Minecraft.getInstance().setScreen(new ChatScreen("/" + command));
+        Minecraft.getInstance().setScreenAndShow(new ChatScreen());
     }
 
     static Giveaway giveaway() {

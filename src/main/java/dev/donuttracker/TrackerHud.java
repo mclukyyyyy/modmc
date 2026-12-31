@@ -38,7 +38,7 @@ final class TrackerHud {
         context.fill(x, y, x + width, y + height, (alpha << 24) | (config.backgroundColor & 0x00FFFFFF));
         int left = x + Math.round(7 * scale);
         int yy = y + Math.round(4 * scale);
-        context.drawString(client.font, Component.literal("DONUT PAYMENTS TRACKER"),
+        context.drawString(client.font, "DONUT PAYMENTS TRACKER",
                 left, yy, config.textColor);
         yy += lineHeight;
         BigDecimal earned = TrackerStore.get().earnedToday();
@@ -92,7 +92,7 @@ final class TrackerHud {
     }
 
     private static void drawLine(GuiGraphicsExtractor context, String line, int x, int y, int color) {
-        context.drawString(Minecraft.getInstance().font, Component.literal(line), x, y, color);
+        context.drawString(Minecraft.getInstance().font, line, x, y, color);
     }
 
     static void renderPreview(GuiGraphicsExtractor context, int x, int y) {
@@ -105,16 +105,16 @@ final class TrackerHud {
         context.fill(x, y, x + panelWidth, y + panelHeight,
                 (alpha << 24) | (config.backgroundColor & 0x00FFFFFF));
         context.drawString(Minecraft.getInstance().font,
-                Component.literal("DONUT PAYMENTS TRACKER"), x + Math.round(7 * scale), y + Math.round(4 * scale),
+                "DONUT PAYMENTS TRACKER", x + Math.round(7 * scale), y + Math.round(4 * scale),
                 config.textColor);
         context.drawString(Minecraft.getInstance().font,
-                Component.literal("Earned: +" + amount(TrackerStore.get().earnedToday())), x + Math.round(7 * scale),
+                ("Earned: +" + amount(TrackerStore.get().earnedToday())), x + Math.round(7 * scale),
                 y + Math.round(17 * scale), config.positiveColor);
         context.drawString(Minecraft.getInstance().font,
-                Component.literal("Spent: -" + amount(TrackerStore.get().spentToday())), x + Math.round(7 * scale),
+                ("Spent: -" + amount(TrackerStore.get().spentToday())), x + Math.round(7 * scale),
                 y + Math.round(30 * scale), config.negativeColor);
         context.drawString(Minecraft.getInstance().font,
-                Component.literal("Net: " + amount(TrackerStore.get().earnedToday()
+                ("Net: " + amount(TrackerStore.get().earnedToday()
                         .subtract(TrackerStore.get().spentToday()))), x + Math.round(7 * scale),
                 y + Math.round(43 * scale), config.textColor);
     }

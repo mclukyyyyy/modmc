@@ -13,7 +13,7 @@ final class PaymentConfirmScreen extends Screen {
     private final BigDecimal amount;
 
     PaymentConfirmScreen(String command, String recipient, BigDecimal amount) {
-        super(Component.literal("Large payment reminder"));
+        super("Large payment reminder");
         this.command = command;
         this.recipient = recipient;
         this.amount = amount;
@@ -26,7 +26,7 @@ final class PaymentConfirmScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Confirm - retype manually"), button ->
                 DonutPaymentsTracker.confirmPaymentByReentry(command))
                 .bounds(center - 150, y, 190, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> close())
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose())
                 .bounds(center + 45, y, 80, 20).build());
     }
 
@@ -34,17 +34,17 @@ final class PaymentConfirmScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
         int center = width / 2;
-        context.drawCenteredString(font, Component.literal("LARGE PAYMENT REMINDER"),
+        context.drawCenteredString(font, "LARGE PAYMENT REMINDER",
                 center, height / 2 - 38, 0xFFFFD166);
-        context.drawCenteredString(font, Component.literal("Amount: " + TrackerHud.amount(amount)),
+        context.drawCenteredString(font, "Amount: " + TrackerHud.amount(amount),
                 center, height / 2 - 16, 0xFFFFFFFF);
-        context.drawCenteredString(font, Component.literal("Recipient: " + recipient),
+        context.drawCenteredString(font, "Recipient: " + recipient,
                 center, height / 2, 0xFFFFFFFF);
         context.drawCenteredString(font,
-                Component.literal("Confirm only returns this command to chat; it will not send it."),
+                "Confirm only returns this command to chat; it will not send it.",
                 center, height / 2 + 18, 0xFFB8C4D6);
         context.drawCenteredString(font,
-                Component.literal("You must manually press Enter to submit it."),
+                "You must manually press Enter to submit it.",
                 center, height / 2 + 28, 0xFFB8C4D6);
     }
 }
