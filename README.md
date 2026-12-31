@@ -6,7 +6,7 @@ giveaway interface. It does not issue commands, send chat, or automate payments.
 
 ## Build and install
 
-Use Java 25, Gradle 9.2.1, and Fabric Loader/Fabric API for Minecraft 26.3. Run `gradle build`; the
+Use Java 25, Gradle 9.8.1, and Fabric Loader/Fabric API for Minecraft 26.3. Run `gradle build`; the
 mod JAR is written to `build/libs/donut-payments-tracker-1.0.0.jar`. Install that JAR in the
 Minecraft `mods` folder alongside Fabric API.
 
