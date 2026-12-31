@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "paytracker",
+  "version": "${version}",
+  "name": "Pay Tracker + Giveaways",
+  "description": "A client-side payment tracker, gamble queue, and Twitch chat giveaway manager.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.paytracker.PayTrackerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

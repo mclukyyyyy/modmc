@@ -1,0 +1,7 @@
+{
+  "key.categories.paytracker.keys": "Pay Tracker",
+  "key.paytracker.menu": "Open Pay Tracker",
+  "key.paytracker.hud": "Toggle Pay Tracker HUD",
+  "key.paytracker.win": "Gamble: mark next payment as a win",
+  "key.paytracker.lose": "Gamble: mark next payment as a loss"
+}
