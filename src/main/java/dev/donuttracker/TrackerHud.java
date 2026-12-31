@@ -1,8 +1,8 @@
 package dev.donuttracker;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,9 +18,9 @@ final class TrackerHud {
     private TrackerHud() {
     }
 
-    static void render(DrawContext context) {
+    static void render(GuiGraphicsExtractor context) {
         TrackerConfig config = TrackerStore.get().config();
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (!config.hudEnabled) return;
         float scale = Math.max(0.65f, Math.min(1.8f, config.scale));
         int x = config.hudX;
@@ -38,7 +38,7 @@ final class TrackerHud {
         context.fill(x, y, x + width, y + height, (alpha << 24) | (config.backgroundColor & 0x00FFFFFF));
         int left = x + Math.round(7 * scale);
         int yy = y + Math.round(4 * scale);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("DONUT PAYMENTS TRACKER"),
+        context.drawString(client.font, Component.literal("DONUT PAYMENTS TRACKER"),
                 left, yy, config.textColor);
         yy += lineHeight;
         BigDecimal earned = TrackerStore.get().earnedToday();
@@ -91,11 +91,11 @@ final class TrackerHud {
         }
     }
 
-    private static void drawLine(DrawContext context, String line, int x, int y, int color) {
-        context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, Text.literal(line), x, y, color);
+    private static void drawLine(GuiGraphicsExtractor context, String line, int x, int y, int color) {
+        context.drawString(Minecraft.getInstance().font, Component.literal(line), x, y, color);
     }
 
-    static void renderPreview(DrawContext context, int x, int y) {
+    static void renderPreview(GuiGraphicsExtractor context, int x, int y) {
         TrackerConfig config = TrackerStore.get().config();
         float scale = Math.max(0.65f, Math.min(1.8f, config.scale));
         int panelWidth = Math.round(190 * scale);
@@ -104,17 +104,17 @@ final class TrackerHud {
         int alpha = Math.round(config.opacity * colorAlpha);
         context.fill(x, y, x + panelWidth, y + panelHeight,
                 (alpha << 24) | (config.backgroundColor & 0x00FFFFFF));
-        context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
-                Text.literal("DONUT PAYMENTS TRACKER"), x + Math.round(7 * scale), y + Math.round(4 * scale),
+        context.drawString(Minecraft.getInstance().font,
+                Component.literal("DONUT PAYMENTS TRACKER"), x + Math.round(7 * scale), y + Math.round(4 * scale),
                 config.textColor);
-        context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
-                Text.literal("Earned: +" + amount(TrackerStore.get().earnedToday())), x + Math.round(7 * scale),
+        context.drawString(Minecraft.getInstance().font,
+                Component.literal("Earned: +" + amount(TrackerStore.get().earnedToday())), x + Math.round(7 * scale),
                 y + Math.round(17 * scale), config.positiveColor);
-        context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
-                Text.literal("Spent: -" + amount(TrackerStore.get().spentToday())), x + Math.round(7 * scale),
+        context.drawString(Minecraft.getInstance().font,
+                Component.literal("Spent: -" + amount(TrackerStore.get().spentToday())), x + Math.round(7 * scale),
                 y + Math.round(30 * scale), config.negativeColor);
-        context.drawTextWithShadow(MinecraftClient.getInstance().textRenderer,
-                Text.literal("Net: " + amount(TrackerStore.get().earnedToday()
+        context.drawString(Minecraft.getInstance().font,
+                Component.literal("Net: " + amount(TrackerStore.get().earnedToday()
                         .subtract(TrackerStore.get().spentToday()))), x + Math.round(7 * scale),
                 y + Math.round(43 * scale), config.textColor);
     }

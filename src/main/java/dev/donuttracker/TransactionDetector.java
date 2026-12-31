@@ -1,6 +1,6 @@
 package dev.donuttracker;
 
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -9,7 +9,7 @@ final class TransactionDetector {
     private TransactionDetector() {
     }
 
-    static void accept(Text message) {
+    static void accept(Component message) {
         Optional<MoneyMessageParser.Result> parsed = MoneyMessageParser.parse(message.getString());
         parsed.ifPresent(result -> {
             if ("BALANCE".equals(result.type())) {

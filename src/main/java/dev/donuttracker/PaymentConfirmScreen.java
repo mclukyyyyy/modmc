@@ -1,9 +1,9 @@
 package dev.donuttracker;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 
@@ -13,7 +13,7 @@ final class PaymentConfirmScreen extends Screen {
     private final BigDecimal amount;
 
     PaymentConfirmScreen(String command, String recipient, BigDecimal amount) {
-        super(Text.literal("Large payment reminder"));
+        super(Component.literal("Large payment reminder"));
         this.command = command;
         this.recipient = recipient;
         this.amount = amount;
@@ -23,28 +23,28 @@ final class PaymentConfirmScreen extends Screen {
     protected void init() {
         int center = width / 2;
         int y = height / 2 + 50;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Confirm - retype manually"), button ->
+        addRenderableWidget(Button.builder(Component.literal("Confirm - retype manually"), button ->
                 DonutPaymentsTracker.confirmPaymentByReentry(command))
-                .dimensions(center - 150, y, 190, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
-                .dimensions(center + 45, y, 80, 20).build());
+                .bounds(center - 150, y, 190, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> close())
+                .bounds(center + 45, y, 80, 20).build());
     }
 
     @Override
-    public void extractRenderState(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
         int center = width / 2;
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("LARGE PAYMENT REMINDER"),
+        context.drawCenteredString(font, Component.literal("LARGE PAYMENT REMINDER"),
                 center, height / 2 - 38, 0xFFFFD166);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Amount: " + TrackerHud.amount(amount)),
+        context.drawCenteredString(font, Component.literal("Amount: " + TrackerHud.amount(amount)),
                 center, height / 2 - 16, 0xFFFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Recipient: " + recipient),
+        context.drawCenteredString(font, Component.literal("Recipient: " + recipient),
                 center, height / 2, 0xFFFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("Confirm only returns this command to chat; it will not send it."),
+        context.drawCenteredString(font,
+                Component.literal("Confirm only returns this command to chat; it will not send it."),
                 center, height / 2 + 18, 0xFFB8C4D6);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("You must manually press Enter to submit it."),
+        context.drawCenteredString(font,
+                Component.literal("You must manually press Enter to submit it."),
                 center, height / 2 + 28, 0xFFB8C4D6);
     }
 }
