@@ -13,7 +13,7 @@ final class PaymentConfirmScreen extends Screen {
     private final BigDecimal amount;
 
     PaymentConfirmScreen(String command, String recipient, BigDecimal amount) {
-        super("Large payment reminder");
+        super(Component.literal("Large payment reminder"));
         this.command = command;
         this.recipient = recipient;
         this.amount = amount;
@@ -35,16 +35,16 @@ final class PaymentConfirmScreen extends Screen {
         super.extractRenderState(context, mouseX, mouseY, delta);
         int center = width / 2;
         context.drawCenteredString(font, "LARGE PAYMENT REMINDER",
-                center, height / 2 - 38, 0xFFFFD166);
+                center, height / 2 - 38, 0xFFFFD166, false);
         context.drawCenteredString(font, "Amount: " + TrackerHud.amount(amount),
-                center, height / 2 - 16, 0xFFFFFFFF);
+                center, height / 2 - 16, 0xFFFFFFFF, false);
         context.drawCenteredString(font, "Recipient: " + recipient,
-                center, height / 2, 0xFFFFFFFF);
+                center, height / 2, 0xFFFFFFFF, false);
         context.drawCenteredString(font,
                 "Confirm only returns this command to chat; it will not send it.",
-                center, height / 2 + 18, 0xFFB8C4D6);
+                center, height / 2 + 18, 0xFFB8C4D6, false);
         context.drawCenteredString(font,
                 "You must manually press Enter to submit it.",
-                center, height / 2 + 28, 0xFFB8C4D6);
+                center, height / 2 + 28, 0xFFB8C4D6, false);
     }
 }

@@ -72,7 +72,7 @@ public final class DonutPaymentsTracker implements ClientModInitializer {
 
     static void confirmPaymentByReentry(String command) {
         approvedCommand = command;
-        Minecraft.getInstance().setScreenAndShow(new ChatScreen());
+        Minecraft.getInstance().setScreenAndShow(new ChatScreen("", false));
     }
 
     static Giveaway giveaway() {

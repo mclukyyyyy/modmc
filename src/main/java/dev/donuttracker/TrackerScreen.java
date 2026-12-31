@@ -24,7 +24,7 @@ final class TrackerScreen extends Screen {
     private double previousMouseY;
 
     TrackerScreen(Screen parent, Giveaway giveaway, TwitchChat twitch) {
-        super("Donut Payments Tracker");
+        super(Component.literal("Donut Payments Tracker"));
         this.parent = parent;
         this.giveaway = giveaway;
         this.twitch = twitch;
@@ -113,7 +113,7 @@ final class TrackerScreen extends Screen {
         }).bounds(center + 77, 238, 68, 20).build());
 
         thresholdField = new EditBox(font, center - 145, 272, 140, 20,
-                "Payment reminder threshold");
+                Component.literal("Payment reminder threshold"));
         thresholdField.setMaxLength(32);
         thresholdField.setValue(config.paymentThreshold);
         thresholdField.setResponder(value -> {
@@ -127,7 +127,7 @@ final class TrackerScreen extends Screen {
 
     private void initGiveaway(int center, TrackerConfig config) {
         channelField = new EditBox(font, center - 145, 62, 200, 20,
-                "Twitch channel name");
+                Component.literal("Twitch channel name"));
         channelField.setMaxLength(25);
         channelField.setValue(config.twitchChannel);
         channelField.setResponder(value -> config.twitchChannel = value.trim());
@@ -205,15 +205,15 @@ final class TrackerScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, title.getString(), width / 2, 8, 0xFFFFFFFF);
+        context.drawCenteredString(font, title.getString(), width / 2, 8, 0xFFFFFFFF, false);
         if (giveawayTab) {
             context.drawString(font,
                     ("Twitch: " + twitch.status() + "  |  Entries: " + giveaway.entries().size()
                             + (giveaway.accepting() ? "  |  ACCEPTING" : "  |  CLOSED")),
-                    width / 2 - 145, 145, 0xFFB9C7D8);
+                    width / 2 - 145, 145, 0xFFB9C7D8, false);
             if (!giveaway.winner().isEmpty()) {
                 context.drawString(font, "Winner: " + giveaway.winner(),
-                        width / 2 - 145, 132, 0xFF4ADE80);
+                        width / 2 - 145, 132, 0xFF4ADE80, false);
             }
             List<Giveaway.Entry> entries = giveaway.entries();
             for (int row = 0; row < Math.min(entries.size() - participantOffset, 7); row++) {
@@ -221,12 +221,12 @@ final class TrackerScreen extends Screen {
                 context.drawString(font,
                         ((participantOffset + row + 1) + ". " + entry.minecraftName()
                                 + "  (Twitch: " + entry.twitchName() + ")"),
-                        width / 2 - 145, 160 + row * 20, 0xFFF1F5F9);
+                        width / 2 - 145, 160 + row * 20, 0xFFF1F5F9, false);
             }
             if (entries.size() > participantOffset + 7) {
                 context.drawString(font,
                         ((entries.size() - participantOffset - 7) + " more entries"),
-                        width / 2 - 145, 305, 0xFFB9C7D8);
+                        width / 2 - 145, 305, 0xFFB9C7D8, false);
             }
         } else {
             TrackerConfig config = TrackerStore.get().config();
@@ -237,59 +237,20 @@ final class TrackerScreen extends Screen {
                 int column = i % 2;
                 int x = width / 2 - 145 + column * 150;
                 int y = 144 + row * 34;
-                context.drawString(font, labels[i], x, y + 6, 0xFFE1E8F0);
+                context.drawString(font, labels[i], x, y + 6, 0xFFE1E8F0, false);
                 context.fill(x + 75, y, x + 140, y + 20, colors[i]);
             }
             context.drawString(font,
                     String.format(Locale.ROOT, "Opacity %.0f%%     Scale %.1fx     Position %d, %d",
                             config.opacity * 100, config.scale, config.hudX, config.hudY),
-                    width / 2 - 145, 196, 0xFFB9C7D8);
+                    width / 2 - 145, 196, 0xFFB9C7D8, false);
             context.drawString(font,
                     "Payment reminder threshold (amount, e.g. 1000000000 or 1B)",
-                    width / 2 - 145, 261, 0xFFB9C7D8);
+                    width / 2 - 145, 261, 0xFFB9C7D8, false);
             TrackerHud.renderPreview(context, width / 2 + 15, height - 112);
             context.drawString(font, "Drag preview to position the HUD",
-                    width / 2 + 15, height - 124, 0xFFB9C7D8);
+                    width / 2 + 15, height - 124, 0xFFB9C7D8, false);
         }
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int previewX = width / 2 + 15;
-        int previewY = height - 112;
-        float scale = Math.max(0.65f, Math.min(1.8f, TrackerStore.get().config().scale));
-        int previewWidth = Math.round(190 * scale);
-        int previewHeight = Math.round(65 * scale);
-        if (!giveawayTab && button == 0 && mouseX >= previewX && mouseX <= previewX + previewWidth
-                && mouseY >= previewY && mouseY <= previewY + previewHeight) {
-            draggingPreview = true;
-            previousMouseX = mouseX;
-            previousMouseY = mouseY;
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (draggingPreview) {
-            TrackerConfig config = TrackerStore.get().config();
-            config.hudX = Math.max(0, config.hudX + (int) Math.round(mouseX - previousMouseX));
-            config.hudY = Math.max(0, config.hudY + (int) Math.round(mouseY - previousMouseY));
-            previousMouseX = mouseX;
-            previousMouseY = mouseY;
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (draggingPreview) {
-            draggingPreview = false;
-            return true;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

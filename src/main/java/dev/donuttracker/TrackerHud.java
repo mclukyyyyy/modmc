@@ -39,7 +39,7 @@ final class TrackerHud {
         int left = x + Math.round(7 * scale);
         int yy = y + Math.round(4 * scale);
         context.drawString(client.font, "DONUT PAYMENTS TRACKER",
-                left, yy, config.textColor);
+                left, yy, config.textColor, false);
         yy += lineHeight;
         BigDecimal earned = TrackerStore.get().earnedToday();
         BigDecimal spent = TrackerStore.get().spentToday();
@@ -92,7 +92,7 @@ final class TrackerHud {
     }
 
     private static void drawLine(GuiGraphicsExtractor context, String line, int x, int y, int color) {
-        context.drawString(Minecraft.getInstance().font, line, x, y, color);
+        context.drawString(Minecraft.getInstance().font, line, x, y, color, false);
     }
 
     static void renderPreview(GuiGraphicsExtractor context, int x, int y) {
@@ -106,17 +106,17 @@ final class TrackerHud {
                 (alpha << 24) | (config.backgroundColor & 0x00FFFFFF));
         context.drawString(Minecraft.getInstance().font,
                 "DONUT PAYMENTS TRACKER", x + Math.round(7 * scale), y + Math.round(4 * scale),
-                config.textColor);
+                config.textColor, false);
         context.drawString(Minecraft.getInstance().font,
                 ("Earned: +" + amount(TrackerStore.get().earnedToday())), x + Math.round(7 * scale),
-                y + Math.round(17 * scale), config.positiveColor);
+                y + Math.round(17 * scale), config.positiveColor, false);
         context.drawString(Minecraft.getInstance().font,
                 ("Spent: -" + amount(TrackerStore.get().spentToday())), x + Math.round(7 * scale),
-                y + Math.round(30 * scale), config.negativeColor);
+                y + Math.round(30 * scale), config.negativeColor, false);
         context.drawString(Minecraft.getInstance().font,
                 ("Net: " + amount(TrackerStore.get().earnedToday()
                         .subtract(TrackerStore.get().spentToday()))), x + Math.round(7 * scale),
-                y + Math.round(43 * scale), config.textColor);
+                y + Math.round(43 * scale), config.textColor, false);
     }
 
     static String amount(BigDecimal value) {
