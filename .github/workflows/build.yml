@@ -10,8 +10,11 @@ jobs:
         with:
           distribution: microsoft
           java-version: '25'
-      - run: bash ./gradlew build
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - run: gradle build
       - uses: actions/upload-artifact@v7
         with:
-          name: paytracker-jar
+          name: donut-payments-tracker-jar
           path: build/libs/

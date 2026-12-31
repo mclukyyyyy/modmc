@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "donut_payments_tracker",
+  "version": "${version}",
+  "name": "Donut Payments Tracker",
+  "description": "Client-side transaction tracking, HUD customization, and Twitch giveaways.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.donuttracker.DonutPaymentsTracker"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
