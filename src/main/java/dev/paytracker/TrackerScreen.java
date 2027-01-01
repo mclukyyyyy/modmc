@@ -49,6 +49,10 @@ final class TrackerScreen extends Screen {
         }).bounds(left, top + 210, 96, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Start giveaway"), button -> {
             if (!saveSettings()) return;
+            if (!PayTrackerClient.twitch.isListeningTo(PayTrackerClient.config.channel)) {
+                feedback = "Connect to the selected Twitch channel before starting.";
+                return;
+            }
             PayTrackerClient.state.startGiveaway(PayTrackerClient.config.giveawayMinutes);
             feedback = "Giveaway started; viewers type !join MinecraftName";
         }).bounds(left + 102, top + 210, 100, 20).build());

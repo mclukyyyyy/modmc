@@ -17,10 +17,12 @@ workflow also builds the jar on each push and provides it as the `paytracker-jar
 
 ## Giveaways
 Press J, enter your Twitch channel, and press Connect. Set the prize description, duration, and
-winner count, then press Start giveaway. Viewers type `!join TheirMinecraftName` in that channel.
-The connection is read-only and anonymous; it does not send messages to Twitch. Each Twitch account
-and Minecraft username can enter once per giveaway. Press Draw to select winners. The prize is a
-description for the streamer; award it manually in-game.
+winner count, then wait for the screen to say it is listening to the selected channel before
+pressing Start giveaway. Viewers type `!join TheirMinecraftName` in that channel. A recent valid
+entry appears in a green HUD popup for eight seconds. The connection is read-only and anonymous; it
+does not send messages to Twitch. Each Twitch account and Minecraft username can enter once per
+giveaway. Press Draw to select winners. The prize is a description for the streamer; award it
+manually in-game. Twitch connection or IRC notice errors are shown in the menu.
 
 ## Gamble tracker
 Press J, switch Gamble on, and set the payment limits and payout multiplier. Matching incoming

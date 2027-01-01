@@ -38,8 +38,13 @@ public final class PayTrackerClient implements ClientModInitializer {
         config = TrackerConfig.load();
         twitch = new TwitchChatClient((twitchName, minecraftName) ->
                 Minecraft.getInstance().execute(() -> {
-                    boolean joined = state.joinGiveaway(twitchName, minecraftName);
-                    if (joined) LOGGER.info(() -> twitchName + " joined the giveaway as " + minecraftName);
+                    TrackerState.JoinResult result = state.joinGiveaway(twitchName, minecraftName);
+                    switch (result) {
+                        case JOINED -> LOGGER.info(() -> twitchName + " joined the giveaway as " + minecraftName);
+                        case CLOSED -> LOGGER.info(() -> "Ignored !join from " + twitchName + ": no giveaway is open");
+                        case DUPLICATE_TWITCH -> LOGGER.info(() -> "Ignored duplicate giveaway entry from " + twitchName);
+                        case DUPLICATE_MINECRAFT -> LOGGER.info(() -> "Ignored duplicate Minecraft name " + minecraftName);
+                    }
                 }));
 
         menuKey = key("key.paytracker.menu", InputConstants.KEY_J);
@@ -143,13 +148,22 @@ public final class PayTrackerClient implements ClientModInitializer {
         if (!config.hudVisible || client.player == null) return;
         int left = 8;
         int top = 8;
-        context.fill(left, top, left + 206, top + 92, 0xC9101218);
+        context.fill(left, top, left + 206, top + 112, 0xC9101218);
         context.fill(left, top, left + 206, top + 2, 0xFF6D5DFB);
         context.text(client.font, "PAY TRACKER", left + 10, top + 8, 0xFFEDEBFF);
         context.text(client.font, "Payments: " + truncate(state.latestPayment(), 29), left + 10, top + 25, 0xFFD5D7E0);
         context.text(client.font, "Gamble queue: " + state.betCount() + "  " + truncate(state.nextBetLabel(), 24), left + 10, top + 41, 0xFFD5D7E0);
         context.text(client.font, "Giveaway: " + state.entryCount() + " joined", left + 10, top + 57, 0xFFD5D7E0);
-        context.text(client.font, "J menu  •  H hide  •  K win  •  N lose", left + 10, top + 74, 0xFFAAAFC0);
+        TrackerState.JoinNotice joinNotice = state.latestJoinNotice();
+        if (joinNotice != null) {
+            context.fill(left + 7, top + 70, left + 199, top + 94, 0xFF253C35);
+            context.fill(left + 7, top + 70, left + 9, top + 94, 0xFF56D98A);
+            context.text(client.font,
+                    "JOINED: " + truncate(joinNotice.twitchName(), 12) + " → " + truncate(joinNotice.minecraftName(), 12),
+                    left + 14, top + 78, 0xFFB9FFD2);
+            context.text(client.font, "Twitch chat giveaway entry", left + 14, top + 88, 0xFFB6C9BE);
+        }
+        context.text(client.font, "J menu  •  H hide  •  K win  •  N lose", left + 10, top + 99, 0xFFAAAFC0);
     }
 
     static List<TrackerState.Entry> drawWinners() {

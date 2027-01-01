@@ -20,6 +20,7 @@ final class TrackerState {
     private Bet pendingPayout;
     private boolean payoutArmed;
     private String latestPayment = "No payments detected yet";
+    private JoinNotice latestJoin;
 
     synchronized void recordPayment(String player, double amount, TrackerConfig config) {
         latestPayment = String.format(Locale.ROOT, "%s paid $%,.2f", player, amount);
@@ -75,24 +76,34 @@ final class TrackerState {
         twitchEntrants.clear();
         minecraftEntrants.clear();
         winners = List.of();
+        latestJoin = null;
         giveawayEndsAt = Instant.now().plus(Duration.ofMinutes(Math.max(1, minutes)));
     }
 
-    synchronized boolean joinGiveaway(String twitchName, String minecraftName) {
-        if (giveawayEndsAt == null || !Instant.now().isBefore(giveawayEndsAt)) return false;
+    synchronized JoinResult joinGiveaway(String twitchName, String minecraftName) {
+        if (giveawayEndsAt == null || !Instant.now().isBefore(giveawayEndsAt)) return JoinResult.CLOSED;
         String twitchKey = twitchName.toLowerCase(Locale.ROOT);
         String minecraftKey = minecraftName.toLowerCase(Locale.ROOT);
-        if (!twitchEntrants.add(twitchKey)) return false;
+        if (twitchEntrants.contains(twitchKey)) return JoinResult.DUPLICATE_TWITCH;
+        if (minecraftEntrants.contains(minecraftKey)) return JoinResult.DUPLICATE_MINECRAFT;
+        twitchEntrants.add(twitchKey);
         if (!minecraftEntrants.add(minecraftKey)) {
-            twitchEntrants.remove(twitchKey);
-            return false;
+            throw new IllegalStateException("Minecraft entry set changed while joining giveaway");
         }
         entries.add(new Entry(twitchName, minecraftName));
-        return true;
+        latestJoin = new JoinNotice(twitchName, minecraftName, Instant.now());
+        return JoinResult.JOINED;
     }
 
     synchronized int entryCount() {
         return entries.size();
+    }
+
+    synchronized JoinNotice latestJoinNotice() {
+        if (latestJoin == null || Duration.between(latestJoin.joinedAt(), Instant.now()).compareTo(Duration.ofSeconds(8)) >= 0) {
+            return null;
+        }
+        return latestJoin;
     }
 
     synchronized String giveawayStatus() {
@@ -118,6 +129,16 @@ final class TrackerState {
     }
 
     record Bet(String player, double amount) {
+    }
+
+    enum JoinResult {
+        JOINED,
+        CLOSED,
+        DUPLICATE_TWITCH,
+        DUPLICATE_MINECRAFT
+    }
+
+    record JoinNotice(String twitchName, String minecraftName, Instant joinedAt) {
     }
 
     record Entry(String twitchName, String minecraftName) {
