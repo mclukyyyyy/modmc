@@ -205,27 +205,27 @@ final class TrackerScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, title.getString(), width / 2, 8, 0xFFFFFFFF, false);
+        context.drawCenteredString(font, title, width / 2, 8, 0xFFFFFFFF, false);
         if (giveawayTab) {
             context.drawString(font,
-                    ("Twitch: " + twitch.status() + "  |  Entries: " + giveaway.entries().size()
+                    Component.literal("Twitch: " + twitch.status() + "  |  Entries: " + giveaway.entries().size()
                             + (giveaway.accepting() ? "  |  ACCEPTING" : "  |  CLOSED")),
                     width / 2 - 145, 145, 0xFFB9C7D8, false);
             if (!giveaway.winner().isEmpty()) {
-                context.drawString(font, "Winner: " + giveaway.winner(),
+                context.drawString(font, Component.literal("Winner: " + giveaway.winner()),
                         width / 2 - 145, 132, 0xFF4ADE80, false);
             }
             List<Giveaway.Entry> entries = giveaway.entries();
             for (int row = 0; row < Math.min(entries.size() - participantOffset, 7); row++) {
                 Giveaway.Entry entry = entries.get(participantOffset + row);
                 context.drawString(font,
-                        ((participantOffset + row + 1) + ". " + entry.minecraftName()
+                        Component.literal((participantOffset + row + 1) + ". " + entry.minecraftName()
                                 + "  (Twitch: " + entry.twitchName() + ")"),
                         width / 2 - 145, 160 + row * 20, 0xFFF1F5F9, false);
             }
             if (entries.size() > participantOffset + 7) {
                 context.drawString(font,
-                        ((entries.size() - participantOffset - 7) + " more entries"),
+                        Component.literal((entries.size() - participantOffset - 7) + " more entries"),
                         width / 2 - 145, 305, 0xFFB9C7D8, false);
             }
         } else {
@@ -237,18 +237,18 @@ final class TrackerScreen extends Screen {
                 int column = i % 2;
                 int x = width / 2 - 145 + column * 150;
                 int y = 144 + row * 34;
-                context.drawString(font, labels[i], x, y + 6, 0xFFE1E8F0, false);
+                context.drawString(font, Component.literal(labels[i]), x, y + 6, 0xFFE1E8F0, false);
                 context.fill(x + 75, y, x + 140, y + 20, colors[i]);
             }
             context.drawString(font,
-                    String.format(Locale.ROOT, "Opacity %.0f%%     Scale %.1fx     Position %d, %d",
-                            config.opacity * 100, config.scale, config.hudX, config.hudY),
+                    Component.literal(String.format(Locale.ROOT, "Opacity %.0f%%     Scale %.1fx     Position %d, %d",
+                            config.opacity * 100, config.scale, config.hudX, config.hudY)),
                     width / 2 - 145, 196, 0xFFB9C7D8, false);
             context.drawString(font,
-                    "Payment reminder threshold (amount, e.g. 1000000000 or 1B)",
+                    Component.literal("Payment reminder threshold (amount, e.g. 1000000000 or 1B)"),
                     width / 2 - 145, 261, 0xFFB9C7D8, false);
             TrackerHud.renderPreview(context, width / 2 + 15, height - 112);
-            context.drawString(font, "Drag preview to position the HUD",
+            context.drawString(font, Component.literal("Drag preview to position the HUD"),
                     width / 2 + 15, height - 124, 0xFFB9C7D8, false);
         }
     }

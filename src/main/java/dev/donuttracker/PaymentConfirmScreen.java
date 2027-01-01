@@ -34,17 +34,17 @@ final class PaymentConfirmScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
         int center = width / 2;
-        context.drawCenteredString(font, "LARGE PAYMENT REMINDER",
+        context.drawCenteredString(font, Component.literal("LARGE PAYMENT REMINDER"),
                 center, height / 2 - 38, 0xFFFFD166, false);
-        context.drawCenteredString(font, "Amount: " + TrackerHud.amount(amount),
+        context.drawCenteredString(font, Component.literal("Amount: " + TrackerHud.amount(amount)),
                 center, height / 2 - 16, 0xFFFFFFFF, false);
-        context.drawCenteredString(font, "Recipient: " + recipient,
+        context.drawCenteredString(font, Component.literal("Recipient: " + recipient),
                 center, height / 2, 0xFFFFFFFF, false);
         context.drawCenteredString(font,
-                "Confirm only returns this command to chat; it will not send it.",
+                Component.literal("Confirm only returns this command to chat; it will not send it."),
                 center, height / 2 + 18, 0xFFB8C4D6, false);
         context.drawCenteredString(font,
-                "You must manually press Enter to submit it.",
+                Component.literal("You must manually press Enter to submit it."),
                 center, height / 2 + 28, 0xFFB8C4D6, false);
     }
 }
