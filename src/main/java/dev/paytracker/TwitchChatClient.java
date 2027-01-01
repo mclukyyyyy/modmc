@@ -9,8 +9,10 @@ import java.util.Locale;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiConsumer;
+import java.util.logging.Logger;
 
 final class TwitchChatClient implements WebSocket.Listener {
+    private static final Logger LOGGER = Logger.getLogger("paytracker");
     private static final URI IRC_URI = URI.create("wss://irc-ws.chat.twitch.tv:443");
     private final BiConsumer<String, String> joinHandler;
     private volatile WebSocket socket;
@@ -86,7 +88,7 @@ final class TwitchChatClient implements WebSocket.Listener {
                         handleLine(webSocket, line);
                     } catch (RuntimeException exception) {
                         status = "Could not read Twitch chat message: " + rootMessage(exception);
-                        PayTrackerClient.LOGGER.warning(status);
+                        LOGGER.warning(status);
                     }
                 }
             }
@@ -108,7 +110,7 @@ final class TwitchChatClient implements WebSocket.Listener {
     public void onError(WebSocket webSocket, Throwable error) {
         if (socket == webSocket) {
             status = "Twitch chat error: " + rootMessage(error);
-            PayTrackerClient.LOGGER.warning(status);
+            LOGGER.warning(status);
         }
     }
 
@@ -146,7 +148,7 @@ final class TwitchChatClient implements WebSocket.Listener {
             }
             case "NOTICE" -> {
                 status = "Twitch notice: " + message.trailing();
-                PayTrackerClient.LOGGER.warning(status);
+                LOGGER.warning(status);
             }
             case "001" -> status = "Twitch authenticated read-only connection; joining #" + channel;
             case "RECONNECT" -> {
@@ -171,11 +173,11 @@ final class TwitchChatClient implements WebSocket.Listener {
         if (words.length != 2 || !words[0].equalsIgnoreCase("!join")) return;
         String minecraftName = words[1].trim().split("\\s+", 2)[0];
         if (minecraftName.matches("[A-Za-z0-9_]{1,16}")) {
-            PayTrackerClient.LOGGER.info(() -> "Received !join in #" + channel + " from "
+            LOGGER.info(() -> "Received !join in #" + channel + " from "
                     + twitchName + " (" + minecraftName + "); tags=" + tags);
             joinHandler.accept(twitchName, minecraftName);
         } else {
-            PayTrackerClient.LOGGER.info(() -> "Ignored invalid Minecraft username in !join from " + twitchName);
+            LOGGER.info(() -> "Ignored invalid Minecraft username in !join from " + twitchName);
         }
     }
 
@@ -183,7 +185,7 @@ final class TwitchChatClient implements WebSocket.Listener {
         webSocket.sendText(command, true).whenComplete((ignored, error) -> {
             if (error != null && socket == webSocket) {
                 status = "Could not send Twitch chat command: " + rootMessage(error);
-                PayTrackerClient.LOGGER.warning(status);
+                LOGGER.warning(status);
             }
         });
     }
